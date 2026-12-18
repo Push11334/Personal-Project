@@ -43,7 +43,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               <h2 className="text-2xl">Demo mode</h2>
               <p className="text-mute">
                 Sign-in isn&apos;t connected yet, so Holdfast opens straight into a demo account with sample jobs. Your
-                changes are saved on this computer only.
+                changes are saved in this browser only.
               </p>
               <Link href="/dashboard" className="btn-primary w-full">
                 Open the demo

@@ -40,7 +40,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         {isDemo && (
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 bg-deep px-4 py-2 text-sm text-white md:px-8">
             <span>
-              <b>Demo mode.</b> No accounts are connected yet, so data is saved on this computer only and sample jobs are filled in.
+              <b>Demo mode.</b> No accounts are connected yet, so sample jobs are filled in and your changes are saved in this browser only.
             </span>
             <form action={resetDemoData}>
               <button className="underline underline-offset-2">Reset sample data</button>
