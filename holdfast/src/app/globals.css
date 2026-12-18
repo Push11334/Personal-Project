@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Holdfast brand: blueprint blue and safety orange, light and dark. */
+:root {
+  --bg: #f4f2ee;
+  --alt: #e9e5df;
+  --panel: #ffffff;
+  --hov: #efece7;
+  --ink: #16191e;
+  --mute: #555b66;
+  --line: #dcd7cf;
+  --deep: #163a76;
+  --brand2: #1f4e9c;
+  --acc: #ff6a13;
+  --accink: #b84400;
+  --warnbg: #ffe1cc;
+  --warnink: #a33d00;
+  --okbg: #dce6f7;
+  --okink: #163a76;
+  --badbg: #fde2e1;
+  --badink: #a1141b;
+  --goodbg: #dcefe2;
+  --goodink: #1d6b39;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c;
+    --alt: #1a1e25;
+    --panel: #1e232b;
+    --hov: #262c36;
+    --ink: #eceae6;
+    --mute: #a6adb8;
+    --line: #323946;
+    --deep: #122a55;
+    --brand2: #6f9be6;
+    --accink: #ff8a45;
+    --warnbg: #5a3215;
+    --warnink: #ffae7a;
+    --okbg: #1d3358;
+    --okink: #a9c4f2;
+    --badbg: #5a1a1d;
+    --badink: #ffb3b0;
+    --goodbg: #17402a;
+    --goodink: #9fe0b5;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-alt: var(--alt);
+  --color-panel: var(--panel);
+  --color-hov: var(--hov);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-deep: var(--deep);
+  --color-brand2: var(--brand2);
+  --color-acc: var(--acc);
+  --color-accink: var(--accink);
+  --color-warnbg: var(--warnbg);
+  --color-warnink: var(--warnink);
+  --color-okbg: var(--okbg);
+  --color-okink: var(--okink);
+  --color-badbg: var(--badbg);
+  --color-badink: var(--badink);
+  --color-goodbg: var(--goodbg);
+  --color-goodink: var(--goodink);
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-condensed), var(--font-barlow), sans-serif;
+}
+
+html {
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+/* Form controls: large enough for a thumb, 16px text so iPhones don't zoom in. */
+@utility field {
+  @apply block w-full rounded-md border border-line bg-panel px-3 py-2.5 text-base text-ink min-h-11;
+  &:focus {
+    @apply outline-2 outline-offset-1 outline-brand2;
+  }
+}
+@utility label {
+  @apply mb-1 block text-sm font-semibold;
+}
+@utility hint {
+  @apply mt-1 block text-sm text-mute;
+}
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 py-2 text-base font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-acc text-[#1a1a1a] hover:brightness-95;
+}
+@utility btn-secondary {
+  @apply btn border border-line bg-panel text-ink hover:bg-hov;
+}
+@utility btn-danger {
+  @apply btn border border-line bg-panel text-badink hover:bg-badbg;
+}
+@utility card {
+  @apply rounded-lg border border-line bg-panel;
+}
