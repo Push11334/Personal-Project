@@ -84,6 +84,28 @@ Environment Variables).
    - Turn on the Customer Portal (Settings > Billing > Customer portal).
    - Set up HST collection in Stripe Tax before charging real customers.
 
+## Security
+
+- **Company data walls.** Every job, invoice and reminder belongs to a company. Postgres row level
+  security (in `supabase/migrations/0001_init.sql`) only lets members of that company read or
+  change it, even if the app code has a bug. Only owners can rename the company or change billing.
+- **Two-step login.** Account owners must set up an authenticator app (Google Authenticator,
+  1Password, Authy) before they can use the app. The database also refuses an owner's changes
+  unless their session passed the code check (Supabase `aal2`). Other members can turn it on in
+  Settings > Security. `REQUIRE_OWNER_MFA=false` switches the owner rule off for testing.
+- **Tests.** `npm test` checks the deadline engine and the code generator. `scripts/test-rls.sh`
+  spins up a throwaway local Postgres and runs 21 checks that one company can't see or change
+  another's data (needs `postgresql` installed; run as a non-root user).
+- **Headers.** `next.config.ts` sets HSTS, blocks framing, and limits where forms can post.
+- **Dependabot** (`.github/dependabot.yml`) opens weekly pull requests for package updates.
+- **Secrets** live only in environment variables. The service role key and Stripe secret are
+  only read on the server. Never commit `.env.local`.
+
+When you create the Supabase project, also turn on: Authentication > Providers > Email >
+leaked password protection and a minimum password length of 10; Authentication > Multi-factor >
+TOTP enabled; Authentication > Rate limits (defaults are fine); and point-in-time backups once on
+a paid plan. Turn on two-step login for your own Supabase, Vercel, Stripe and GitHub accounts.
+
 ### How the trial and plans work
 
 Everyone gets 14 days of full access from sign-up, with no card. Picking a plan during the trial

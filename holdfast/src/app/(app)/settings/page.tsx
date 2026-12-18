@@ -8,11 +8,18 @@ import { signOut } from "@/app/actions";
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
-  const { store, profile } = await requireSession();
+  const { store, profile, mfa } = await requireSession();
   const log = await store.listNotifications(30);
   return (
     <div className="max-w-3xl">
       <PageTitle title="Settings" />
+      <Link href="/settings/security" className="card mb-6 flex items-center justify-between gap-3 p-4 hover:bg-hov">
+        <span>
+          <span className="block font-display text-xl font-bold">Security and two-step login</span>
+          <span className="text-sm text-mute">Protect your account with a code from your phone.</span>
+        </span>
+        {mfa.enabled ? <Pill tone="good">On</Pill> : <Pill tone="warn">Off</Pill>}
+      </Link>
       <SettingsForm profile={profile} emailLive={features.email} smsLive={features.sms} />
 
       <section className="mt-8">

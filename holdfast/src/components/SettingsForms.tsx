@@ -20,7 +20,14 @@ export function SettingsForm({ profile, emailLive, smsLive }: { profile: Profile
         </label>
         <label>
           <span className="label">Company name</span>
-          <input name="company_name" defaultValue={profile.company_name ?? ""} className="field" autoComplete="organization" />
+          <input
+            name="company_name"
+            defaultValue={profile.company_name ?? ""}
+            readOnly={profile.role !== "owner"}
+            className={`field ${profile.role !== "owner" ? "opacity-70" : ""}`}
+            autoComplete="organization"
+          />
+          {profile.role !== "owner" && <span className="hint">Only the account owner can change this.</span>}
         </label>
         <label>
           <span className="label">Email</span>

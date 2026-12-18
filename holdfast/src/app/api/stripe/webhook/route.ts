@@ -4,7 +4,7 @@ import { env, features } from "@/lib/env";
 import { planForPrice, stripe } from "@/lib/server/stripe";
 import { adminClient } from "@/lib/server/supabase";
 
-// Stripe tells us when a subscription starts, changes or ends. We copy the plan and status onto the profile.
+// Stripe tells us when a subscription starts, changes or ends. We copy the plan and status onto the company.
 export async function POST(request: NextRequest) {
   if (!features.stripe || !env.stripeWebhookSecret) {
     return NextResponse.json({ error: "Stripe not configured" }, { status: 400 });
@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
     const customer = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
     const plan = planForPrice(sub.items.data[0]?.price.id);
     const { error } = await adminClient()
-      .from("profiles")
+      .from("companies")
       .update({
         plan,
         subscription_status: sub.status,

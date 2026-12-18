@@ -3,7 +3,6 @@ import { env, isDemo } from "@/lib/env";
 import { runRemindersFor } from "@/lib/server/reminders";
 import { demoStore, supabaseStore } from "@/lib/server/store";
 import { adminClient } from "@/lib/server/supabase";
-import type { Profile } from "@/lib/types";
 
 // Called once a day by Vercel Cron (see vercel.json). Vercel sends the CRON_SECRET as a bearer token.
 export async function GET(request: NextRequest) {
@@ -19,15 +18,17 @@ export async function GET(request: NextRequest) {
   }
 
   const db = adminClient();
-  const { data, error } = await db.from("profiles").select("*");
+  const { data, error } = await db.from("profiles").select("id").not("company_id", "is", null);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const results: { user: string; items: number; error?: string }[] = [];
-  for (const profile of data as Profile[]) {
+  for (const { id } of data as { id: string }[]) {
     try {
-      const run = await runRemindersFor(supabaseStore(db, profile.id), profile);
-      results.push({ user: profile.id, items: run.items });
+      const store = supabaseStore(db, id);
+      const profile = await store.getProfile();
+      const run = profile ? await runRemindersFor(store, profile) : { items: 0 };
+      results.push({ user: id, items: run.items });
     } catch (e) {
-      results.push({ user: profile.id, items: 0, error: String(e) });
+      results.push({ user: id, items: 0, error: String(e) });
     }
   }
   return NextResponse.json({ users: results.length, sent: results.filter((r) => r.items > 0).length, errors: results.filter((r) => r.error) });

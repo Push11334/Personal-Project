@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { env, isDemo } from "@/lib/env";
 import { runRemindersFor, sendTestReminder } from "@/lib/server/reminders";
-import { requireSession } from "@/lib/server/session";
+import * as mfa from "@/lib/server/mfa";
+import { getStore, requireSession } from "@/lib/server/session";
 import { resetDemo, type JobInput } from "@/lib/server/store";
 import { userClient } from "@/lib/server/supabase";
 import type { JobRole } from "@/lib/types";
@@ -147,7 +148,7 @@ export async function deleteInvoice(invoiceId: string) {
 // ---------------------------------------------------------------- settings and reminders
 
 export async function updateSettings(_: FormState, form: FormData): Promise<FormState> {
-  const { store } = await requireSession();
+  const { store, profile } = await requireSession();
   const phone = str(form, "phone").replace(/[^\d+]/g, "");
   let e164: string | null = null;
   if (phone) {
@@ -163,8 +164,9 @@ export async function updateSettings(_: FormState, form: FormData): Promise<Form
     .sort((a, b) => b - a);
   const sms = form.get("sms_reminders") === "on";
   if (sms && !e164) return { error: "Add a mobile number to get text reminders." };
+  const companyName = optStr(form, "company_name");
   await store.updateProfile({
-    company_name: optStr(form, "company_name"),
+    company_name: profile.role === "owner" && companyName !== profile.company_name ? companyName : undefined,
     full_name: optStr(form, "full_name"),
     phone: e164,
     cc_email: optStr(form, "cc_email"),
@@ -255,4 +257,47 @@ export async function signOut() {
     await db.auth.signOut();
   }
   redirect("/login");
+}
+
+// ---------------------------------------------------------------- two-step login
+
+export type MfaSetupState = { error?: string; ok?: string; factorId?: string; qr?: string; secret?: string } | undefined;
+
+export async function startMfaSetup(): Promise<MfaSetupState> {
+  const { profile } = await requireSession(true);
+  try {
+    const setup = await mfa.startSetup(profile);
+    return { ...setup };
+  } catch (e) {
+    return { error: String(e instanceof Error ? e.message : e) };
+  }
+}
+
+export async function confirmMfaSetup(_: FormState, form: FormData): Promise<FormState> {
+  await requireSession(true);
+  const err = await mfa.finishSetup(str(form, "factorId"), str(form, "code"));
+  if (err) return { error: err };
+  revalidatePath("/", "layout");
+  redirect("/settings/security?done=1");
+}
+
+export async function verifyMfaSignIn(_: FormState, form: FormData): Promise<FormState> {
+  const store = await getStore();
+  if (!store) redirect("/login");
+  const err = await mfa.verifySignIn(str(form, "code"));
+  if (err) return { error: err };
+  redirect("/dashboard");
+}
+
+export async function disableMfa(_: FormState, form: FormData): Promise<FormState> {
+  const { profile } = await requireSession(true);
+  const err = await mfa.disable(profile, str(form, "code"));
+  if (err) return { error: err };
+  revalidatePath("/", "layout");
+  redirect("/settings/security?off=1");
+}
+
+export async function lockApp() {
+  await mfa.lockDemo();
+  redirect("/mfa");
 }

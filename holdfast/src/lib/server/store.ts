@@ -9,9 +9,9 @@ import { env } from "../env";
 import { TRIAL_DAYS } from "../plans";
 import type { Invoice, Job, NotificationLog, Profile } from "../types";
 
-export type JobInput = Omit<Job, "id" | "user_id" | "created_at">;
-export type InvoiceInput = Omit<Invoice, "id" | "user_id" | "created_at">;
-export type NotificationInput = Omit<NotificationLog, "id" | "user_id" | "created_at">;
+export type JobInput = Omit<Job, "id" | "company_id" | "created_at">;
+export type InvoiceInput = Omit<Invoice, "id" | "company_id" | "created_at">;
+export type NotificationInput = Omit<NotificationLog, "id" | "user_id" | "company_id" | "created_at">;
 
 /** Everything Holdfast reads and writes for one user. */
 export interface Store {
@@ -48,51 +48,110 @@ const toJob = (r: Job): Job => ({
 });
 const toInvoice = (r: Invoice): Invoice => ({ ...r, amount: Number(r.amount), paid_amount: num(r.paid_amount) });
 
+interface ProfileRow {
+  id: string;
+  email: string;
+  company_id: string | null;
+  full_name: string | null;
+  phone: string | null;
+  cc_email: string | null;
+  email_reminders: boolean;
+  sms_reminders: boolean;
+  reminder_days: number[];
+  created_at: string;
+}
+
+const PROFILE_FIELDS = ["full_name", "phone", "cc_email", "email_reminders", "sms_reminders", "reminder_days"] as const;
+
+/**
+ * Data for one person, scoped to their company. Every query also filters by company,
+ * and the database's row level security enforces the same rule on its own.
+ */
 export function supabaseStore(db: SupabaseClient, userId: string): Store {
+  let companyId: string | null = null;
+  async function cid(): Promise<string> {
+    if (companyId) return companyId;
+    const row = check(await db.from("profiles").select("company_id").eq("id", userId).single()) as { company_id: string | null };
+    if (!row.company_id) throw new Error("This account isn't part of a company yet.");
+    companyId = row.company_id;
+    return companyId;
+  }
   return {
     userId,
     async getProfile() {
-      return check(await db.from("profiles").select("*").eq("id", userId).maybeSingle()) as Profile | null;
+      const p = check(await db.from("profiles").select("*").eq("id", userId).maybeSingle()) as ProfileRow | null;
+      if (!p || !p.company_id) return null;
+      companyId = p.company_id;
+      const [company, member] = await Promise.all([
+        db.from("companies").select("*").eq("id", p.company_id).single(),
+        db.from("company_members").select("role").eq("company_id", p.company_id).eq("user_id", userId).single(),
+      ]);
+      const c = check(company) as {
+        name: string;
+        require_owner_mfa: boolean;
+        trial_ends_at: string;
+        plan: Profile["plan"];
+        subscription_status: string | null;
+        stripe_customer_id: string | null;
+        stripe_subscription_id: string | null;
+      };
+      const m = check(member) as { role: Profile["role"] };
+      return {
+        ...p,
+        company_id: p.company_id,
+        role: m.role,
+        company_name: c.name,
+        require_owner_mfa: c.require_owner_mfa,
+        trial_ends_at: c.trial_ends_at,
+        plan: c.plan,
+        subscription_status: c.subscription_status,
+        stripe_customer_id: c.stripe_customer_id,
+        stripe_subscription_id: c.stripe_subscription_id,
+      };
     },
     async updateProfile(patch) {
-      const { id: _id, created_at: _c, ...rest } = patch;
-      void _id;
-      void _c;
-      check(await db.from("profiles").update(rest).eq("id", userId));
+      const own: Record<string, unknown> = {};
+      for (const k of PROFILE_FIELDS) if (k in patch) own[k] = patch[k];
+      if (Object.keys(own).length) check(await db.from("profiles").update(own).eq("id", userId));
+      if (patch.company_name) {
+        // Only owners may rename the company; the database refuses anyone else.
+        const { error } = await db.from("companies").update({ name: patch.company_name }).eq("id", await cid());
+        if (error) throw new Error("Only the account owner can change the company name.");
+      }
     },
     async listJobs() {
-      return (check(await db.from("jobs").select("*").eq("user_id", userId).order("created_at", { ascending: false })) as Job[]).map(toJob);
+      return (check(await db.from("jobs").select("*").eq("company_id", await cid()).order("created_at", { ascending: false })) as Job[]).map(toJob);
     },
     async getJob(id) {
-      const row = check(await db.from("jobs").select("*").eq("user_id", userId).eq("id", id).maybeSingle()) as Job | null;
+      const row = check(await db.from("jobs").select("*").eq("company_id", await cid()).eq("id", id).maybeSingle()) as Job | null;
       return row ? toJob(row) : null;
     },
     async createJob(input) {
-      return toJob(check(await db.from("jobs").insert({ ...input, user_id: userId }).select().single()) as Job);
+      return toJob(check(await db.from("jobs").insert({ ...input, company_id: await cid() }).select().single()) as Job);
     },
     async updateJob(id, patch) {
-      check(await db.from("jobs").update(patch).eq("user_id", userId).eq("id", id));
+      check(await db.from("jobs").update(patch).eq("company_id", await cid()).eq("id", id));
     },
     async deleteJob(id) {
-      check(await db.from("jobs").delete().eq("user_id", userId).eq("id", id));
+      check(await db.from("jobs").delete().eq("company_id", await cid()).eq("id", id));
     },
     async listInvoices(jobId) {
-      let q = db.from("invoices").select("*").eq("user_id", userId);
+      let q = db.from("invoices").select("*").eq("company_id", await cid());
       if (jobId) q = q.eq("job_id", jobId);
       return (check(await q.order("invoice_date", { ascending: true })) as Invoice[]).map(toInvoice);
     },
     async createInvoice(input) {
-      return toInvoice(check(await db.from("invoices").insert({ ...input, user_id: userId }).select().single()) as Invoice);
+      return toInvoice(check(await db.from("invoices").insert({ ...input, company_id: await cid() }).select().single()) as Invoice);
     },
     async updateInvoice(id, patch) {
-      check(await db.from("invoices").update(patch).eq("user_id", userId).eq("id", id));
+      check(await db.from("invoices").update(patch).eq("company_id", await cid()).eq("id", id));
     },
     async deleteInvoice(id) {
-      check(await db.from("invoices").delete().eq("user_id", userId).eq("id", id));
+      check(await db.from("invoices").delete().eq("company_id", await cid()).eq("id", id));
     },
     async listNotifications(limit = 30) {
       return check(
-        await db.from("notifications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(limit),
+        await db.from("notifications").select("*").eq("user_id", userId).eq("company_id", await cid()).order("created_at", { ascending: false }).limit(limit),
       ) as NotificationLog[];
     },
     async hasNotification(dedupeKey) {
@@ -102,7 +161,7 @@ export function supabaseStore(db: SupabaseClient, userId: string): Store {
       return rows.length > 0;
     },
     async logNotification(input) {
-      check(await db.from("notifications").insert({ ...input, user_id: userId }));
+      check(await db.from("notifications").insert({ ...input, user_id: userId, company_id: await cid() }));
     },
   };
 }
@@ -110,12 +169,15 @@ export function supabaseStore(db: SupabaseClient, userId: string): Store {
 // ---------------------------------------------------------------- Demo (local file)
 
 export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000000";
+export const DEMO_COMPANY_ID = "00000000-0000-4000-8000-00000000c0de";
 
 interface DemoData {
   profile: Profile;
   jobs: Job[];
   invoices: Invoice[];
   notifications: NotificationLog[];
+  /** Demo two-step login: the authenticator secret, and one being set up. */
+  mfa?: { secret: string | null; pending: string | null };
 }
 
 function demoFile() {
@@ -206,7 +268,7 @@ export function demoStore(): Store {
     },
     async createJob(input) {
       return mutate((d) => {
-        const job: Job = { ...input, id: randomUUID(), user_id: userId, created_at: new Date().toISOString() };
+        const job: Job = { ...input, id: randomUUID(), company_id: DEMO_COMPANY_ID, created_at: new Date().toISOString() };
         d.jobs.push(job);
         return job;
       });
@@ -229,7 +291,7 @@ export function demoStore(): Store {
     },
     async createInvoice(input) {
       return mutate((d) => {
-        const inv: Invoice = { ...input, id: randomUUID(), user_id: userId, created_at: new Date().toISOString() };
+        const inv: Invoice = { ...input, id: randomUUID(), company_id: DEMO_COMPANY_ID, created_at: new Date().toISOString() };
         d.invoices.push(inv);
         return inv;
       });
@@ -255,7 +317,13 @@ export function demoStore(): Store {
     },
     async logNotification(input) {
       await mutate((d) => {
-        d.notifications.push({ ...input, id: randomUUID(), user_id: userId, created_at: new Date().toISOString() });
+        d.notifications.push({
+          ...input,
+          id: randomUUID(),
+          user_id: userId,
+          company_id: DEMO_COMPANY_ID,
+          created_at: new Date().toISOString(),
+        });
       });
     },
   };
@@ -271,7 +339,7 @@ function seedDemo(): DemoData {
   const created = now.toISOString();
   const job = (id: string, j: Partial<Job>): Job => ({
     id,
-    user_id: DEMO_USER_ID,
+    company_id: DEMO_COMPANY_ID,
     name: "",
     payer_name: null,
     address: null,
@@ -291,7 +359,7 @@ function seedDemo(): DemoData {
   const inv = (id: string, job_id: string, number: string, amount: number, dateOffset: number, paidOffset?: number): Invoice => ({
     id,
     job_id,
-    user_id: DEMO_USER_ID,
+    company_id: DEMO_COMPANY_ID,
     number,
     amount,
     invoice_date: iso(dateOffset),
@@ -334,6 +402,9 @@ function seedDemo(): DemoData {
   const profile: Profile = {
     id: DEMO_USER_ID,
     email: "you@example.com",
+    company_id: DEMO_COMPANY_ID,
+    role: "owner",
+    require_owner_mfa: true,
     company_name: "Sample Electric Ltd.",
     full_name: "Demo User",
     phone: null,
@@ -348,9 +419,21 @@ function seedDemo(): DemoData {
     stripe_subscription_id: null,
     created_at: created,
   };
-  return { profile, jobs, invoices, notifications: [] };
+  return { profile, jobs, invoices, notifications: [], mfa: { secret: null, pending: null } };
 }
 
+/** Resets sample jobs but keeps two-step login as it was, so a reset can't switch it off. */
 export async function resetDemo() {
-  await saveDemo(seedDemo());
+  const old = await readDemo();
+  await saveDemo({ ...seedDemo(), mfa: old.mfa });
+}
+
+export async function getDemoMfa() {
+  return (await readDemo()).mfa ?? { secret: null, pending: null };
+}
+
+export async function setDemoMfa(mfa: { secret: string | null; pending: string | null }) {
+  await mutate((d) => {
+    d.mfa = mfa;
+  });
 }

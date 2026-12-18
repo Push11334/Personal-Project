@@ -13,16 +13,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.redirect(new URL("/billing?error=stripe", request.url), 303);
   }
   const { profile } = await requireSession();
+  if (profile.role !== "owner") return NextResponse.redirect(new URL("/billing?error=owner", request.url), 303);
 
   let customer = profile.stripe_customer_id;
   if (!customer) {
     const c = await stripe().customers.create({
       email: profile.email,
       name: profile.company_name || profile.full_name || undefined,
-      metadata: { user_id: profile.id },
+      metadata: { company_id: profile.company_id },
     });
     customer = c.id;
-    await adminClient().from("profiles").update({ stripe_customer_id: customer }).eq("id", profile.id);
+    await adminClient().from("companies").update({ stripe_customer_id: customer }).eq("id", profile.company_id);
   }
 
   // Keep whatever is left of the free trial: no charge until it ends.
@@ -35,12 +36,12 @@ export async function POST(request: NextRequest) {
     customer,
     line_items: [{ price, quantity: 1 }],
     subscription_data: {
-      metadata: { user_id: profile.id },
+      metadata: { company_id: profile.company_id },
       ...(trialEnd > minTrial ? { trial_end: trialEnd } : {}),
     },
     automatic_tax: { enabled: false },
     allow_promotion_codes: true,
-    client_reference_id: profile.id,
+    client_reference_id: profile.company_id,
     success_url: `${env.appUrl}/billing?success=1`,
     cancel_url: `${env.appUrl}/billing`,
   });

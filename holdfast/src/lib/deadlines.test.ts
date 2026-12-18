@@ -6,7 +6,7 @@ import type { Invoice, Job } from "./types";
 function job(overrides: Partial<Job> = {}): Job {
   return {
     id: "j1",
-    user_id: "u1",
+    company_id: "c1",
     name: "Test job",
     payer_name: null,
     address: null,
@@ -29,7 +29,7 @@ function inv(overrides: Partial<Invoice> = {}): Invoice {
   return {
     id: "i1",
     job_id: "j1",
-    user_id: "u1",
+    company_id: "c1",
     number: "101",
     amount: 10000,
     invoice_date: "2026-11-02",

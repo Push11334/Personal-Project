@@ -6,7 +6,7 @@ import { isDemo } from "@/lib/env";
 import { requireSession } from "@/lib/server/session";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
-  const { profile, access } = await requireSession();
+  const { profile, access } = await requireSession(true);
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[260px_minmax(0,1fr)]">
       {/* Desktop sidebar */}

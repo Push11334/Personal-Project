@@ -5,7 +5,7 @@ import { stripe } from "@/lib/server/stripe";
 
 export async function POST(request: NextRequest) {
   const { profile } = await requireSession();
-  if (!features.stripe || !profile.stripe_customer_id) {
+  if (!features.stripe || !profile.stripe_customer_id || profile.role !== "owner") {
     return NextResponse.redirect(new URL("/billing?error=stripe", request.url), 303);
   }
   const session = await stripe().billingPortal.sessions.create({

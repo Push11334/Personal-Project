@@ -5,9 +5,19 @@ export type JobRole = "gc" | "sub";
 
 export type PlanId = "starter" | "crew" | "pro";
 
+export type MemberRole = "owner" | "admin" | "member";
+
+/**
+ * The signed-in person plus their company. In the database these are separate
+ * tables (profiles, companies, company_members); the app reads them together.
+ */
 export interface Profile {
   id: string;
   email: string;
+  company_id: string;
+  role: MemberRole;
+  /** Company setting: owners must use two-step login. */
+  require_owner_mfa: boolean;
   company_name: string | null;
   full_name: string | null;
   phone: string | null;
@@ -27,7 +37,7 @@ export interface Profile {
 
 export interface Job {
   id: string;
-  user_id: string;
+  company_id: string;
   name: string;
   /** The party that pays the user: the owner (if GC) or the general contractor (if sub). */
   payer_name: string | null;
@@ -52,8 +62,8 @@ export interface Job {
 
 export interface Invoice {
   id: string;
+  company_id: string;
   job_id: string;
-  user_id: string;
   number: string | null;
   /** Full invoice amount before holdback, excluding HST. */
   amount: number;
@@ -67,6 +77,7 @@ export interface Invoice {
 export interface NotificationLog {
   id: string;
   user_id: string;
+  company_id: string;
   channel: "email" | "sms";
   to: string;
   subject: string | null;
