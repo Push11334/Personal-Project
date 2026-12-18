@@ -2,6 +2,8 @@ import "server-only";
 import { promises as fs } from "fs";
 import path from "path";
 import { randomUUID } from "crypto";
+import { gunzipSync, gzipSync } from "zlib";
+import { cookies } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { env } from "../env";
 import { TRIAL_DAYS } from "../plans";
@@ -117,13 +119,36 @@ interface DemoData {
 }
 
 function demoFile() {
-  const dir = env.demoDataDir || (process.env.VERCEL ? "/tmp/holdfast-demo" : path.join(process.cwd(), ".data"));
-  return path.join(dir, "demo.json");
+  return path.join(env.demoDataDir || path.join(process.cwd(), ".data"), "demo.json");
 }
+
+// On a hosted preview (Vercel) there is no lasting disk, so each visitor's demo data
+// is kept in their own browser, compressed into a few cookies.
+const useCookies = !!process.env.VERCEL || process.env.DEMO_STORAGE === "cookie";
+const COOKIE = "hf_demo";
+const CHUNK = 3500;
+const MAX_CHUNKS = 8;
 
 let writeChain: Promise<unknown> = Promise.resolve();
 
 async function readDemo(): Promise<DemoData> {
+  if (useCookies) {
+    const jar = await cookies();
+    const parts: string[] = [];
+    for (let i = 0; i < MAX_CHUNKS; i++) {
+      const v = jar.get(`${COOKIE}_${i}`)?.value;
+      if (!v) break;
+      parts.push(v);
+    }
+    if (parts.length) {
+      try {
+        return JSON.parse(gunzipSync(Buffer.from(parts.join(""), "base64url")).toString("utf8")) as DemoData;
+      } catch {
+        // Fall through to fresh sample data.
+      }
+    }
+    return seedDemo();
+  }
   try {
     return JSON.parse(await fs.readFile(demoFile(), "utf8")) as DemoData;
   } catch {
@@ -134,6 +159,18 @@ async function readDemo(): Promise<DemoData> {
 }
 
 async function saveDemo(data: DemoData) {
+  if (useCookies) {
+    data.notifications = data.notifications.slice(-40);
+    const packed = gzipSync(JSON.stringify(data)).toString("base64url");
+    const jar = await cookies();
+    const opts = { httpOnly: true, sameSite: "lax" as const, secure: true, path: "/", maxAge: 60 * 60 * 24 * 60 };
+    for (let i = 0; i < MAX_CHUNKS; i++) {
+      const part = packed.slice(i * CHUNK, (i + 1) * CHUNK);
+      if (part) jar.set(`${COOKIE}_${i}`, part, opts);
+      else if (jar.get(`${COOKIE}_${i}`)) jar.delete(`${COOKIE}_${i}`);
+    }
+    return;
+  }
   const file = demoFile();
   writeChain = writeChain.then(async () => {
     await fs.mkdir(path.dirname(file), { recursive: true });
