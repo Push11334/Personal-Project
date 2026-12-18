@@ -85,7 +85,7 @@ h1, h2, h3 {
 
 /* Form controls: large enough for a thumb, 16px text so iPhones don't zoom in. */
 @utility field {
-  @apply block w-full rounded-md border border-line bg-panel px-3 py-2.5 text-base text-ink min-h-11;
+  @apply block w-full max-w-full min-w-0 rounded-md border border-line bg-panel px-3 py-2.5 text-base text-ink min-h-11;
   &:focus {
     @apply outline-2 outline-offset-1 outline-brand2;
   }
@@ -110,4 +110,28 @@ h1, h2, h3 {
 }
 @utility card {
   @apply rounded-lg border border-line bg-panel;
+}
+
+/* iPhone Safari draws date boxes wider and taller than other fields and ignores
+   width: 100%. Reset its native look so every box lines up. */
+input[type="date"].field,
+input[type="time"].field {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2.75rem;
+  line-height: 1.5rem;
+  text-align: left;
+}
+input[type="date"].field::-webkit-date-and-time-value {
+  text-align: left;
+  min-height: 1.5rem;
+  margin: 0;
+}
+input[type="date"].field::-webkit-datetime-edit {
+  padding: 0;
+}
+/* A grid or flex child must be allowed to shrink below its content's natural width. */
+label,
+fieldset {
+  min-width: 0;
 }

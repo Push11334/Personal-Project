@@ -39,12 +39,12 @@ export default async function BillingPage({ searchParams }: PageProps<"/billing"
         )}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         {PLANS.map((p) => {
           const current = profile.plan === p.id && access.state !== "trial" && access.state !== "expired";
           return (
             <div key={p.id} className={`card flex flex-col p-5 ${p.id === "crew" ? "border-2 border-acc" : ""}`}>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-2xl">{p.name}</h2>
                 {p.id === "crew" && <Pill tone="warn">Most popular</Pill>}
               </div>
