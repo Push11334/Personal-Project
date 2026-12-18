@@ -148,12 +148,24 @@ describe("liens", () => {
 
   it("no lien deadline is needed when nothing is owed", () => {
     const list = computeDeadlines(
-      job({ completion_date: "2026-10-01", holdback_received: 1000 }),
+      job({ contract_value: 10000, completion_date: "2026-10-01", holdback_received: 1000 }),
       [inv({ invoice_date: "2026-09-01", paid_date: "2026-09-20", paid_amount: 9000 })],
       "2026-10-05",
     );
     expect(find(list, ":preserve")!.status).toBe("done");
     expect(openDeadlines(list).filter((d) => d.kind === "lien")).toHaveLength(0);
+  });
+});
+
+describe("new job with no invoices", () => {
+  it("is not treated as paid off: the whole contract is still at stake for liens", () => {
+    const j = job({ role: "sub", contract_value: 80000, last_supply_date: "2026-12-01" });
+    const s = summarizeJob(j, [], "2026-12-05");
+    expect(s.unbilled).toBe(80000);
+    expect(s.paid).toBe(0);
+    const lien = find(computeDeadlines(j, [], "2026-12-05"), ":preserve")!;
+    expect(lien.status).toBe("upcoming");
+    expect(lien.amount).toBe(80000);
   });
 });
 
@@ -169,6 +181,8 @@ describe("summary", () => {
     expect(s.holdback_held).toBe(2500);
     expect(s.unpaid_net).toBe(9000);
     expect(s.owed_to_you).toBe(11500);
+    expect(s.paid).toBe(18500);
+    expect(s.unbilled).toBe(470000);
   });
 
   it("counts a short payment as still owed", () => {

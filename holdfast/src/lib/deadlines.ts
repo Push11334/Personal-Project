@@ -116,6 +116,10 @@ export interface JobSummary {
   holdback_held: number;
   unpaid_net: number;
   owed_to_you: number;
+  /** Contract value not invoiced yet. */
+  unbilled: number;
+  /** Paid to you so far, including holdback released. */
+  paid: number;
   overdue_amount: number;
   lien_trigger: ISODate | null;
 }
@@ -185,6 +189,10 @@ export function summarizeJob(job: Job, invoices: Invoice[], today: ISODate): Job
     holdback_held,
     unpaid_net,
     owed_to_you: round2(unpaid_net + holdback_held),
+    unbilled: Math.max(0, round2((job.contract_value || 0) - invoiced)),
+    paid: round2(
+      invoices.reduce((s, i) => s + (i.paid_date ? (i.paid_amount ?? netOfHoldback(job, i.amount)) : 0), 0) + (job.holdback_received || 0),
+    ),
     overdue_amount: round2(overdue_amount),
     lien_trigger: lienTrigger(job),
   };
@@ -369,7 +377,8 @@ export function computeDeadlines(job: Job, invoices: Invoice[], today: ISODate):
 
   // ---- Lien deadlines ----
   const trigger = summary.lien_trigger;
-  const atStake = summary.owed_to_you;
+  // Money still at stake: invoiced but unpaid, holdback held, and contract work not invoiced yet.
+  const atStake = round2(summary.owed_to_you + summary.unbilled);
   if (trigger) {
     const preserveBy = addDays(trigger, DAYS.lienPreserve);
     const nothingOwed = atStake <= 0;
@@ -379,8 +388,8 @@ export function computeDeadlines(job: Job, invoices: Invoice[], today: ISODate):
       kind: "lien",
       title: "Last day to preserve a lien",
       detail: nothingOwed
-        ? "Everything on this job is paid, so you shouldn't need a lien."
-        : `${money(atStake)} is still owed to you on this job (including holdback). If it isn't paid, a lien must be registered on title by this date or you lose it. Talk to a lawyer well before.`,
+        ? "Everything on this job is invoiced and paid, so you shouldn't need a lien."
+        : `${money(atStake)} on this job isn't paid yet (${stakeParts(summary)}). If it isn't paid, a lien must be registered on title by this date or you lose it. Talk to a lawyer well before.`,
       amount: atStake || undefined,
       actor: "you",
       trackable: true,
@@ -463,6 +472,15 @@ export function computeDeadlines(job: Job, invoices: Invoice[], today: ISODate):
   return drafts
     .map((d) => withStatus({ ...d, job_id: job.id, job_name: job.name }, today))
     .sort((a, b) => a.date.localeCompare(b.date) || a.key.localeCompare(b.key));
+}
+
+function stakeParts(s: JobSummary): string {
+  const parts = [
+    s.unpaid_net > 0 ? "unpaid invoices" : "",
+    s.holdback_held > 0 ? "holdback" : "",
+    s.unbilled > 0 ? "work not invoiced yet" : "",
+  ].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0] || "";
 }
 
 function withStatus(d: Omit<Deadline, "status" | "days_until">, today: ISODate): Deadline {

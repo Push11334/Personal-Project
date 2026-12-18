@@ -66,7 +66,11 @@ export default async function Dashboard() {
                   <Link href={`/jobs/${v.job.id}`} className="block px-4 py-3 hover:bg-hov">
                     <div className="flex items-start justify-between gap-3">
                       <p className="min-w-0 font-semibold">{v.job.name}</p>
-                      <p className="font-display text-lg font-bold whitespace-nowrap">{money(v.summary.owed_to_you)}</p>
+                      {v.invoices.length ? (
+                        <p className="font-display text-lg font-bold whitespace-nowrap">{money(v.summary.owed_to_you)}</p>
+                      ) : (
+                        <Pill tone="warn">No invoices yet</Pill>
+                      )}
                     </div>
                     <p className="mt-0.5 text-sm text-mute">
                       {v.next ? (
@@ -74,8 +78,10 @@ export default async function Dashboard() {
                           {v.next.status === "overdue" ? <Pill tone="bad">Overdue</Pill> : null} Next: {v.next.title} ·{" "}
                           {prettyDate(v.next.date, false)}
                         </>
-                      ) : (
+                      ) : v.invoices.length ? (
                         "No open deadlines"
+                      ) : (
+                        "Add an invoice to see payment dates"
                       )}
                     </p>
                   </Link>

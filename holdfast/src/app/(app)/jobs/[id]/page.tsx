@@ -52,11 +52,26 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Owed to you" value={money(summary.owed_to_you)} />
+        <Kpi label="Owed to you" value={money(summary.owed_to_you)} tone={summary.overdue_amount > 0 ? "bad" : undefined} />
         <Kpi label="Holdback held" value={money(summary.holdback_held)} />
-        <Kpi label="Overdue" value={money(summary.overdue_amount)} tone={summary.overdue_amount > 0 ? "bad" : undefined} />
-        <Kpi label="Invoiced so far" value={money(summary.invoiced)} />
+        <Kpi label="Paid to you" value={money(summary.paid)} />
+        <Kpi label="Left to invoice" value={money(summary.unbilled)} />
       </div>
+
+      <ContractBar value={job.contract_value} invoiced={summary.invoiced} paid={summary.paid} />
+
+      {summary.overdue_amount > 0 && (
+        <p className="mt-4 rounded-md bg-badbg px-4 py-3 text-sm font-semibold text-badink">
+          {money(summary.overdue_amount)} is overdue on this job.
+        </p>
+      )}
+
+      {invoices.length === 0 && (
+        <p className="mt-4 rounded-md bg-warnbg px-4 py-3 text-sm text-warnink">
+          <b>No invoices yet.</b> Money only counts as owed once you&apos;ve invoiced it, so add each invoice you send
+          below. That&apos;s what starts the payment clock.
+        </p>
+      )}
 
       {!summary.lien_trigger && (
         <p className="mt-4 rounded-md bg-okbg px-4 py-3 text-sm text-okink">
@@ -156,5 +171,24 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
       </div>
       <LegalNote />
     </>
+  );
+}
+
+function ContractBar({ value, invoiced, paid }: { value: number; invoiced: number; paid: number }) {
+  if (!value) return null;
+  const pct = (n: number) => Math.min(100, Math.max(0, (n / value) * 100));
+  return (
+    <div className="card mt-3 p-4">
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
+        <span>
+          <b>{money(invoiced)}</b> of {money(value)} invoiced ({Math.round(pct(invoiced))}%)
+        </span>
+        <span className="text-mute">{money(paid)} paid to you</span>
+      </div>
+      <div className="relative mt-2 h-3 overflow-hidden rounded-full bg-line" aria-hidden="true">
+        <div className="absolute inset-y-0 left-0 bg-brand2/40" style={{ width: `${pct(invoiced)}%` }} />
+        <div className="absolute inset-y-0 left-0 bg-brand2" style={{ width: `${pct(paid)}%` }} />
+      </div>
+    </div>
   );
 }

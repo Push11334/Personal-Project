@@ -57,11 +57,17 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
                         {v.job.payer_name || "No payer set"} · {v.job.role === "gc" ? "GC" : "Sub"}
                       </p>
                     </div>
-                    <p className="font-display text-xl font-bold whitespace-nowrap">{money(v.summary.owed_to_you)}</p>
+                    {v.invoices.length ? (
+                      <p className="font-display text-xl font-bold whitespace-nowrap">{money(v.summary.owed_to_you)}</p>
+                    ) : (
+                      <Pill tone="warn">No invoices yet</Pill>
+                    )}
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
                     {v.summary.overdue_amount > 0 && <Pill tone="bad">{money(v.summary.overdue_amount)} overdue</Pill>}
-                    <span className="text-mute">Holdback {money(v.summary.holdback_held)}</span>
+                    <span className="text-mute">
+                      Holdback {money(v.summary.holdback_held)} · {money(v.summary.unbilled)} left to invoice
+                    </span>
                   </div>
                   {v.next && (
                     <p className="mt-2 border-t border-line pt-2 text-sm">
@@ -107,7 +113,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
                       )}
                     </td>
                     <td className="px-4 py-3 text-right font-display text-xl font-bold">
-                      {money(v.summary.owed_to_you)}
+                      {v.invoices.length ? money(v.summary.owed_to_you) : <Pill tone="warn">No invoices yet</Pill>}
                       {v.summary.overdue_amount > 0 && (
                         <p className="font-sans text-xs font-bold text-badink">{money(v.summary.overdue_amount)} overdue</p>
                       )}
