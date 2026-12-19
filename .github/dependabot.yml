@@ -1,0 +1,11 @@
+# Checks TrowelPay's packages for security fixes and opens pull requests to update them.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /holdfast
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
