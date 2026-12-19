@@ -6,10 +6,10 @@ const barlow = Barlow({ variable: "--font-barlow", subsets: ["latin"], weight: [
 const barlowCondensed = Barlow_Condensed({ variable: "--font-barlow-condensed", subsets: ["latin"], weight: ["600", "700"] });
 
 export const metadata: Metadata = {
-  title: { default: "Holdfast", template: "%s · Holdfast" },
+  title: { default: "TrowelPay", template: "%s · TrowelPay" },
   description: "Payment and holdback deadline tracking for Ontario contractors and subcontractors.",
-  applicationName: "Holdfast",
-  appleWebApp: { capable: true, title: "Holdfast", statusBarStyle: "default" },
+  applicationName: "TrowelPay",
+  appleWebApp: { capable: true, title: "TrowelPay", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

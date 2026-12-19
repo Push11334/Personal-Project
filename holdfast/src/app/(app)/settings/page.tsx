@@ -26,9 +26,9 @@ export default async function SettingsPage() {
         <h2 className="text-2xl">Reminder outbox</h2>
         <p className="mb-3 text-mute">
           {features.email || features.sms
-            ? "Reminders Holdfast has sent you."
+            ? "Reminders TrowelPay has sent you."
             : "Email and text aren't connected yet, so reminders are listed here instead of being sent."}{" "}
-          Holdfast checks every morning.
+          TrowelPay checks every morning.
         </p>
         <ReminderButtons />
         {log.length === 0 ? (

@@ -1,4 +1,4 @@
-# Checks Holdfast's packages for security fixes and opens pull requests to update them.
+# Checks TrowelPay's packages for security fixes and opens pull requests to update them.
 version: 2
 updates:
   - package-ecosystem: npm

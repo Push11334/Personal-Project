@@ -6,7 +6,7 @@ export const metadata = { title: "How dates are worked out" };
 export default function RulesPage() {
   return (
     <div className="max-w-3xl">
-      <PageTitle title="How dates are worked out" sub="The Ontario Construction Act rules Holdfast uses, in plain language." />
+      <PageTitle title="How dates are worked out" sub="The Ontario Construction Act rules TrowelPay uses, in plain language." />
       {!RULES_REVIEWED_BY_LAWYER && (
         <p className="mb-5 rounded-md bg-warnbg px-4 py-3 text-warnink">
           <b>Waiting for a lawyer&apos;s review.</b> These rules were written from public summaries of the Act and the
@@ -27,10 +27,10 @@ export default function RulesPage() {
       </ol>
       <div className="card mt-5 p-4 text-sm text-mute">
         <p>
-          <b className="text-ink">Things Holdfast can&apos;t know.</b> Your contract may set shorter payment terms, the
+          <b className="text-ink">Things TrowelPay can&apos;t know.</b> Your contract may set shorter payment terms, the
           owner may publish notices late, and a lien or dispute can hold up holdback. Dates are counted in calendar days;
-          the Act moves a deadline that falls on a weekend or holiday, which Holdfast doesn&apos;t do yet. Contracts from
-          before July 1, 2018 fall under the old Construction Lien Act, so Holdfast doesn&apos;t show prompt payment dates
+          the Act moves a deadline that falls on a weekend or holiday, which TrowelPay doesn&apos;t do yet. Contracts from
+          before July 1, 2018 fall under the old Construction Lien Act, so TrowelPay doesn&apos;t show prompt payment dates
           for them.
         </p>
       </div>

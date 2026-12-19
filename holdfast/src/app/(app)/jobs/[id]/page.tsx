@@ -47,7 +47,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
 
       {isNew && (
         <p className="mb-4 rounded-md bg-goodbg px-4 py-3 text-goodink">
-          Job saved. Now add the invoices you&apos;ve sent so Holdfast can work out when you should be paid.
+          Job saved. Now add the invoices you&apos;ve sent so TrowelPay can work out when you should be paid.
         </p>
       )}
 

@@ -1,5 +1,5 @@
 /**
- * The Holdfast deadline engine.
+ * The TrowelPay deadline engine.
  *
  * Works out payment, holdback, lien and adjudication deadlines for a job under
  * Ontario's Construction Act (as amended January 1, 2026).
@@ -56,7 +56,7 @@ export const RULES: RuleInfo[] = [
   {
     id: "contractor-pays-sub",
     title: "Contractor pays its subcontractors",
-    summary: `A contractor must pay its subs within ${DAYS.contractorPaysSub} days of being paid by the owner. If the owner does not pay, the contractor must give subs a notice of non-payment within ${DAYS.contractorNoticeToSub} days of giving the owner its proper invoice. For subs, Holdfast assumes your invoice went into the GC's proper invoice the same day, so it estimates your payment by day ${DAYS.contractorNoticeToSub}.`,
+    summary: `A contractor must pay its subs within ${DAYS.contractorPaysSub} days of being paid by the owner. If the owner does not pay, the contractor must give subs a notice of non-payment within ${DAYS.contractorNoticeToSub} days of giving the owner its proper invoice. For subs, TrowelPay assumes your invoice went into the GC's proper invoice the same day, so it estimates your payment by day ${DAYS.contractorNoticeToSub}.`,
     source: "Construction Act s. 6.5",
   },
   {
@@ -100,7 +100,7 @@ export interface Deadline {
   amount?: number;
   /** "you" = something you must do; "payer" = something your payer must do. */
   actor: "you" | "payer";
-  /** Can Holdfast tell when this is done (e.g. invoice marked paid)? */
+  /** Can TrowelPay tell when this is done (e.g. invoice marked paid)? */
   trackable: boolean;
   done: boolean;
   estimate: boolean;
@@ -134,7 +134,7 @@ export function netOfHoldback(job: Job, amount: number) {
   return round2(amount * (1 - hbRate(job)));
 }
 
-/** The date that starts the lien clock, if Holdfast knows it. */
+/** The date that starts the lien clock, if TrowelPay knows it. */
 export function lienTrigger(job: Job): ISODate | null {
   if (job.role === "sub") {
     return minDate(job.substantial_performance_date, job.completion_date, job.last_supply_date);

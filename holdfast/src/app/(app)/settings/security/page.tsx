@@ -22,7 +22,7 @@ export default async function SecurityPage({ searchParams }: PageProps<"/setting
 
       {sp.required && !mfa.enabled && (
         <p className="mb-4 rounded-md bg-warnbg px-4 py-3 text-warnink">
-          <b>One more step.</b> As the account owner, you need two-step login before you can use Holdfast. It keeps
+          <b>One more step.</b> As the account owner, you need two-step login before you can use TrowelPay. It keeps
           your company&apos;s jobs and invoices safe even if someone gets your password.
         </p>
       )}
@@ -35,7 +35,7 @@ export default async function SecurityPage({ searchParams }: PageProps<"/setting
           {mfa.enabled ? <Pill tone="good">On</Pill> : <Pill tone="warn">Off</Pill>}
         </div>
         <p className="text-mute">
-          After your password, Holdfast asks for a 6-digit code from an authenticator app on your phone. Someone with
+          After your password, TrowelPay asks for a 6-digit code from an authenticator app on your phone. Someone with
           only your password can&apos;t get in.
         </p>
         {mfa.enabled ? (
@@ -67,7 +67,7 @@ export default async function SecurityPage({ searchParams }: PageProps<"/setting
             {isDemo && "(Required once real sign-in is connected.)"}
           </li>
           <li>Everything travels over an encrypted connection (HTTPS).</li>
-          <li>Card details are handled by Stripe and never stored by Holdfast.</li>
+          <li>Card details are handled by Stripe and never stored by TrowelPay.</li>
         </ul>
       </section>
     </div>

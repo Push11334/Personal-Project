@@ -22,7 +22,7 @@ export default async function MfaPage() {
         <Logo />
         <div className="card mt-6 space-y-4 p-5">
           <h1 className="text-3xl">Enter your code</h1>
-          <p className="text-mute">Open your authenticator app and enter the 6-digit code for Holdfast.</p>
+          <p className="text-mute">Open your authenticator app and enter the 6-digit code for TrowelPay.</p>
           <MfaChallengeForm />
         </div>
         {!isDemo && (

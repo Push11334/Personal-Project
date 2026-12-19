@@ -1,4 +1,4 @@
--- Holdfast database schema (step one).
+-- TrowelPay database schema (step one).
 -- Run this once in the Supabase SQL editor, or with `supabase db push`.
 --
 -- Security model
@@ -90,7 +90,7 @@ create table public.invoices (
 create index invoices_company_idx on public.invoices (company_id);
 create index invoices_job_idx on public.invoices (job_id);
 
--- Every reminder Holdfast sends (or tried to send). dedupe_key stops repeats.
+-- Every reminder TrowelPay sends (or tried to send). dedupe_key stops repeats.
 create table public.notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users (id) on delete cascade,

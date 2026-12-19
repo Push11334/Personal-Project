@@ -1,4 +1,4 @@
-// Central place for configuration. Holdfast runs without any outside accounts
+// Central place for configuration. TrowelPay runs without any outside accounts
 // ("demo mode"); each service switches on as soon as its keys are set.
 
 export const env = {

@@ -1,4 +1,6 @@
-# Holdfast (step one)
+# TrowelPay (step one)
+
+TrowelPay was called Holdfast until Dec 19, 2026. The code folder is still named `holdfast/` because the Vercel project points at it.
 
 Payment and holdback deadline tracking for Ontario general contractors and subcontractors.
 
@@ -19,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With no keys set, Holdfast runs in **demo mode**:
+Open http://localhost:3000. With no keys set, TrowelPay runs in **demo mode**:
 
 - You're signed in straight away as a demo user with three sample jobs.
 - Data is saved in `holdfast/.data/demo.json` on your computer ("Reset sample data" restores it).
@@ -45,7 +47,7 @@ Run the deadline engine tests with `npm test`.
 
 ### How the deadlines work
 
-For each invoice, Holdfast works out when the payer must pay (28 days for an owner paying a GC;
+For each invoice, TrowelPay works out when the payer must pay (28 days for an owner paying a GC;
 an estimated 35 days for a GC paying a sub), the owner's dispute windows, and the GC's
 pay-your-subs and notice dates. For each job it works out the annual holdback release dates
 (new for contracts from 2026), the final holdback release after liens expire, and the lien

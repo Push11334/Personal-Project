@@ -24,7 +24,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <Logo />
         <h1 className="mt-10 max-w-lg text-5xl">Get paid on every job, including the 10% they hold back</h1>
         <p className="mt-4 max-w-md text-lg opacity-90">
-          Holdfast tracks every payment, holdback and lien deadline under Ontario&apos;s Construction Act and reminds you
+          TrowelPay tracks every payment, holdback and lien deadline under Ontario&apos;s Construction Act and reminds you
           before you lose the right to collect.
         </p>
       </section>
@@ -42,7 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <div className="card space-y-4 p-5">
               <h2 className="text-2xl">Demo mode</h2>
               <p className="text-mute">
-                Sign-in isn&apos;t connected yet, so Holdfast opens straight into a demo account with sample jobs. Your
+                Sign-in isn&apos;t connected yet, so TrowelPay opens straight into a demo account with sample jobs. Your
                 changes are saved in this browser only.
               </p>
               <Link href="/dashboard" className="btn-primary w-full">

@@ -33,7 +33,7 @@ export interface MfaSetup {
 const DEMO_COOKIE = "hf_mfa";
 
 function demoToken(secret: string) {
-  return createHmac("sha256", secret).update("holdfast-mfa-ok").digest("base64url");
+  return createHmac("sha256", secret).update("trowelpay-mfa-ok").digest("base64url");
 }
 
 async function setDemoVerified(secret: string | null) {
@@ -82,7 +82,7 @@ export async function startSetup(profile: Profile): Promise<MfaSetup> {
   for (const f of list?.all ?? []) {
     if (f.factor_type === "totp" && f.status === "unverified") await db.auth.mfa.unenroll({ factorId: f.id });
   }
-  const { data, error } = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: `Holdfast ${new Date().toISOString().slice(0, 10)}` });
+  const { data, error } = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: `TrowelPay ${new Date().toISOString().slice(0, 10)}` });
   if (error) throw new Error(error.message);
   return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
 }

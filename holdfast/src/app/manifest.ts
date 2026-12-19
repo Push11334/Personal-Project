@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-// Lets people add Holdfast to their phone's home screen like an app.
+// Lets people add TrowelPay to their phone's home screen like an app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Holdfast",
-    short_name: "Holdfast",
+    name: "TrowelPay",
+    short_name: "TrowelPay",
     description: "Payment and holdback deadline tracking for Ontario contractors and subcontractors.",
     start_url: "/dashboard",
     display: "standalone",

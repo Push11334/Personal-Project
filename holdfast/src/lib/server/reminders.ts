@@ -114,7 +114,7 @@ export async function runRemindersFor(store: Store, profile: Profile, today: ISO
     let subject: string | null = null;
     if (channel === "email") {
       subject =
-        fresh.length === 1 ? `Holdfast: ${fresh[0].d.title}` : `Holdfast: ${fresh.length} payment and holdback deadlines coming up`;
+        fresh.length === 1 ? `TrowelPay: ${fresh[0].d.title}` : `TrowelPay: ${fresh.length} payment and holdback deadlines coming up`;
       const body = [
         `Hi ${profile.full_name || "there"},`,
         "",
@@ -131,7 +131,7 @@ export async function runRemindersFor(store: Store, profile: Profile, today: ISO
       result.email = send;
     } else {
       const head = fresh.length === 1 ? lines[0] : `${fresh.length} deadlines: ${lines.slice(0, 2).join(" ")}${fresh.length > 2 ? " ..." : ""}`;
-      send = await sendSms(to, `Holdfast: ${head} ${env.appUrl}/deadlines Reply STOP to opt out.`);
+      send = await sendSms(to, `TrowelPay: ${head} ${env.appUrl}/deadlines Reply STOP to opt out.`);
       result.sms = send;
     }
     for (const item of fresh) {
@@ -155,15 +155,15 @@ export async function sendTestReminder(store: Store, profile: Profile) {
   if (profile.email) {
     const r = await sendEmail(
       profile.email,
-      "Holdfast test reminder",
-      "This is a test reminder from Holdfast. Your real reminders will look like this, listing each deadline coming up on your jobs.",
+      "TrowelPay test reminder",
+      "This is a test reminder from TrowelPay. Your real reminders will look like this, listing each deadline coming up on your jobs.",
       profile.cc_email,
     );
-    await store.logNotification({ channel: "email", to: profile.email, subject: "Holdfast test reminder", body: "Test reminder", dedupe_key: `test:${stamp}:email`, status: r.status, error: r.error });
+    await store.logNotification({ channel: "email", to: profile.email, subject: "TrowelPay test reminder", body: "Test reminder", dedupe_key: `test:${stamp}:email`, status: r.status, error: r.error });
     out.push(r);
   }
   if (profile.phone) {
-    const r = await sendSms(profile.phone, "Holdfast: this is a test reminder. Reply STOP to opt out.");
+    const r = await sendSms(profile.phone, "TrowelPay: this is a test reminder. Reply STOP to opt out.");
     await store.logNotification({ channel: "sms", to: profile.phone, subject: null, body: "Test reminder", dedupe_key: `test:${stamp}:sms`, status: r.status, error: r.error });
     out.push(r);
   }

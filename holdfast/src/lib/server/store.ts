@@ -13,7 +13,7 @@ export type JobInput = Omit<Job, "id" | "company_id" | "created_at">;
 export type InvoiceInput = Omit<Invoice, "id" | "company_id" | "created_at">;
 export type NotificationInput = Omit<NotificationLog, "id" | "user_id" | "company_id" | "created_at">;
 
-/** Everything Holdfast reads and writes for one user. */
+/** Everything TrowelPay reads and writes for one user. */
 export interface Store {
   userId: string;
   getProfile(): Promise<Profile | null>;

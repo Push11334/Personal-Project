@@ -9,14 +9,14 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
   {
     key: "Content-Security-Policy",
-    // Stops other sites framing Holdfast (clickjacking) and limits where forms can send data.
+    // Stops other sites framing TrowelPay (clickjacking) and limits where forms can send data.
     value:
       "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self' https://checkout.stripe.com https://billing.stripe.com",
   },
 ];
 
 const nextConfig: NextConfig = {
-  // Every page in Holdfast is per-user and dynamic, so we use the classic
+  // Every page in TrowelPay is per-user and dynamic, so we use the classic
   // request-time rendering model instead of Cache Components.
   cacheComponents: false,
   poweredByHeader: false,

@@ -46,6 +46,6 @@ export function verifyCode(secret: string, code: string, time = Date.now()): boo
   });
 }
 
-export function otpauthUri(secret: string, account: string, issuer = "Holdfast"): string {
+export function otpauthUri(secret: string, account: string, issuer = "TrowelPay"): string {
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&algorithm=SHA1&digits=6&period=30`;
 }

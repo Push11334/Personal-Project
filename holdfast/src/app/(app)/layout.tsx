@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <div className="flex min-h-dvh flex-col">
         {/* Phone header */}
         <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-line bg-panel/95 px-4 py-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden">
-          <Link href="/dashboard" aria-label="Holdfast dashboard">
+          <Link href="/dashboard" aria-label="TrowelPay dashboard">
             <Logo />
           </Link>
           <Link href="/billing" className="rounded-full bg-okbg px-3 py-1.5 text-sm font-semibold text-okink">

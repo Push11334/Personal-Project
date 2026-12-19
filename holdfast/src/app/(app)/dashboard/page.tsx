@@ -36,7 +36,7 @@ export default async function Dashboard() {
         <div className="card mt-6 p-6 text-center">
           <h2 className="text-2xl">Add your first job</h2>
           <p className="mx-auto mt-2 max-w-md text-mute">
-            Enter the contract and your invoices, and Holdfast works out every payment, holdback and lien date for you.
+            Enter the contract and your invoices, and TrowelPay works out every payment, holdback and lien date for you.
           </p>
           <Link href="/jobs/new" className="btn-primary mt-4">
             Add a job
